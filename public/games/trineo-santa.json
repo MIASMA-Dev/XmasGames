@@ -1,0 +1,36 @@
+{
+  "id": "trineo-santa",
+  "name": "Trineo de Santa",
+  "description": "Inclina tu móvil para guiar el trineo y recoger regalos antes de que acabe el tiempo.",
+  "icon": "🛷",
+  "accentColor": "#d62828",
+  
+  "sensors": ["gyroscope"],
+  
+  "minPlayers": 3,
+  "maxPlayers": 6,
+  "duration": 60,
+  
+  "inputMode": "mobile",
+  
+  "requirements": {
+    "permissions": ["gyroscope"],
+    "minVersion": { "ios": 13, "android": 8 }
+  },
+  
+  "feedback": {
+    "visual": true,
+    "sound": true,
+    "haptic": false
+  },
+  
+  "scoring": {
+    "gyroscope": {
+      "trigger": "collect_item",
+      "basePoints": 5,
+      "speedBonus": 2,
+      "comboMax": 10,
+      "comboWindow": 2000
+    }
+  }
+}

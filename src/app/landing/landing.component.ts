@@ -1,6 +1,8 @@
 import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
+import { HttpClientModule } from '@angular/common/http';
 
 interface Snowflake {
   element: HTMLSpanElement;
@@ -12,56 +14,67 @@ interface Snowflake {
   rotationSpeed: number;
 }
 
+const THEME_KEY = 'xmasgames-theme';
+const AVAILABLE_GAMES = [
+  { emoji: '🚀', name: 'Giro Rápido', sensor: 'gyroscope' },
+  { emoji: '🐘', name: 'Cancán Elefantes', sensor: 'microphone' },
+  { emoji: '📸', name: 'Captura Sorpresa', sensor: 'camera' },
+  { emoji: '✨', name: 'Toca la Luz', sensor: 'touch' },
+  { emoji: '👻', name: 'Filtra Fantasmas', sensor: 'camera' },
+  { emoji: '🎵', name: 'Sonidos Navideños', sensor: 'microphone' },
+  { emoji: '🍬', name: 'Obleas Volador', sensor: 'gyroscope' },
+  { emoji: '⏱️', name: 'Reloj de Navidad', sensor: 'touch' },
+  { emoji: '🎅', name: 'Papá Noél', sensor: 'camera' },
+  { emoji: '🌟', name: 'Luces AR', sensor: 'camera' }
+];
+
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, HttpClientModule],
   template: `
     <div class="landing-container" #container>
-      <div class="landing-content">
-        <h1 class="landing-title">🎄 Navidad Juegos Multiequipo</h1>
+      <!-- Theme toggle button -->
+      <button class="theme-toggle" (click)="toggleTheme()" 
+              [attr.aria-label]="'Cambiar a tema ' + (isDark ? 'claro' : 'oscuro')"
+              [attr.title]="'Cambiar a tema ' + (isDark ? 'claro' : 'oscuro')">
+        <span class="theme-icon" [class.day]="isDark">☀️</span>
+        <span class="theme-icon" [class.night]="!isDark">🌙</span>
+      </button>
+
+      <div class="landing-content" role="main" aria-labelledby="landing-title">
+        <h1 class="landing-title" id="landing-title">🎄 Navidad Juegos Multiequipo</h1>
         <p class="landing-subtitle">¡Juega y compite con tu equipo en esta Navidad!</p>
         
-        <div class="games-preview">
-          <h2>🎮 Juegos Disponibles</h2>
+        <div class="games-preview" aria-label="Juegos disponibles">
+          <h2>🎮 Juegos Disponibles ({{ games.length }})</h2>
           <div class="games-grid">
-            <div class="game-card">
-              <div class="game-icon">🚀</div>
-              <h3>Giro Rápido</h3>
-              <p>gyroscope</p>
-            </div>
-            <div class="game-card">
-              <div class="game-icon">🐘</div>
-              <h3>Cancán Elefantes</h3>
-              <p>microphone</p>
-            </div>
-            <div class="game-card">
-              <div class="game-icon">📸</div>
-              <h3>Captura Sorpresa</h3>
-              <p>camera</p>
-            </div>
-            <div class="game-card">
-              <div class="game-icon">✨</div>
-              <h3>Toca la Luz</h3>
-              <p>touch</p>
-            </div>
+            <ng-container *ngFor="let game of games; let first = first">
+              <div class="game-card" [attr.data-game-sensor]="game.sensors?.join(',') || 'touch'">
+                <div class="game-icon" aria-hidden="true">{{ game.icon }}</div>
+                <h3 class="game-name">{{ game.name }}</h3>
+                <p class="game-sensor">{{ game.sensors?.length === 0 ? 'Touch' : game.sensors?.join(', ') || 'touch' }}</p>
+              </div>
+            </ng-container>
           </div>
         </div>
         
-        <button class="btn btn--red" (click)="joinGame()">
+        <button class="btn btn--red" (click)="joinGame()" 
+                aria-describedby="join-desc">
           <span>🎮 Comenzar</span>
         </button>
+        <p id="join-desc" class="sr-only">Entrar a la sala de organización del juego</p>
         
-        <div class="teams-section">
+        <div class="teams-section" aria-label="Estado de equipos">
           <h2>🏆 Equipos</h2>
           <div class="teams-grid">
-            <div class="team-slot" data-team="rojas">
-              <span class="team-name">🔴 Rojas</span>
-              <span class="team-score">{{ scores['rojas'] || 0 }}</span>
+            <div class="team-slot" data-team="rojas" [attr.aria-label]="'Equipo rojas - ' + scores['rojas'] + ' puntos'">
+              <span class="team-name" aria-hidden="true">🔴 Rojas</span>
+              <span class="team-score" aria-live="polite">{{ scores['rojas'] || 0 }}</span>
             </div>
-            <div class="team-slot" data-team="azules">
-              <span class="team-name">🔵 Azules</span>
-              <span class="team-score">{{ scores['azules'] || 0 }}</span>
+            <div class="team-slot" data-team="azules" [attr.aria-label]="'Equipo azules - ' + scores['azules'] + ' puntos'">
+              <span class="team-name" aria-hidden="true">🔵 Azules</span>
+              <span class="team-score" aria-live="polite">{{ scores['azules'] || 0 }}</span>
             </div>
           </div>
         </div>
@@ -86,6 +99,55 @@ interface Snowflake {
       padding: 2rem;
       position: relative;
       z-index: 2;
+      gap: 2rem;
+    }
+    
+    .theme-toggle {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      width: 48px;
+      height: 48px;
+      border: 2px solid var(--ice-blue);
+      border-radius: 50%;
+      background: var(--panel-bg);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      z-index: 100;
+      padding: 0;
+    }
+    
+    .theme-toggle:hover {
+      transform: scale(1.1);
+      background: var(--gold-star);
+    }
+    
+    .theme-icon {
+      font-size: 1.5rem;
+      display: block;
+    }
+    
+    html[data-theme="light"] .theme-toggle {
+      color: var(--deep-night);
+    }
+    
+    .theme-icon.night { display: none; }
+    html[data-theme="light"] .theme-icon.day { display: none; }
+    html[data-theme="light"] .theme-icon.night { display: block; }
+    
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
     
     .landing-content {
@@ -96,7 +158,7 @@ interface Snowflake {
     .landing-title {
       font-family: 'Press Start 2P', cursive;
       font-size: 2rem;
-      background: linear-gradient(90deg, #ffd700, #d62828, #7fd4ff);
+      background: linear-gradient(90deg, var(--gold-star), var(--red-candy), var(--ice-blue));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
@@ -105,7 +167,7 @@ interface Snowflake {
     
     .landing-subtitle {
       font-size: 1.1rem;
-      color: #7fd4ff;
+      color: var(--ice-blue);
       margin-bottom: 2rem;
     }
     
@@ -116,7 +178,7 @@ interface Snowflake {
     .games-preview h2 {
       font-size: 1.3rem;
       margin-bottom: 1rem;
-      color: #fff;
+      color: var(--text-primary);
     }
     
     .games-grid {
@@ -127,11 +189,19 @@ interface Snowflake {
     }
     
     .game-card {
-      background: rgba(13, 27, 42, 0.92);
-      border: 1px solid rgba(127, 212, 255, 0.25);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
       border-radius: 12px;
       padding: 1rem;
       text-align: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    
+    .game-card:focus-within {
+      outline: 2px solid var(--ice-blue);
+      outline-offset: 2px;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
     }
     
     .game-icon {
@@ -139,15 +209,16 @@ interface Snowflake {
       margin-bottom: 0.5rem;
     }
     
-    .game-card h3 {
+    .game-name {
       font-size: 0.85rem;
       margin: 0.5rem 0;
-      color: #fff;
+      color: var(--text-primary);
+      font-weight: 600;
     }
     
-    .game-card p {
+    .game-sensor {
       font-size: 0.75rem;
-      color: #7fd4ff;
+      color: var(--text-secondary);
       margin: 0;
     }
     
@@ -157,7 +228,7 @@ interface Snowflake {
     
     .teams-section h2 {
       font-size: 1.2rem;
-      color: #fff;
+      color: var(--text-primary);
       margin-bottom: 1rem;
     }
     
@@ -170,13 +241,20 @@ interface Snowflake {
     }
     
     .team-slot {
-      background: rgba(13, 27, 42, 0.92);
+      background: var(--card-bg);
       border: 2px solid;
       border-radius: 12px;
       padding: 1rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      transition: transform 0.2s ease;
+    }
+    
+    .team-slot:focus {
+      outline: 2px solid var(--ice-blue);
+      outline-offset: 2px;
+      transform: scale(1.02);
     }
     
     .team-slot::before {
@@ -188,22 +266,22 @@ interface Snowflake {
     }
     
     .team-slot[data-team="rojas"]::before {
-      background: #d62828;
+      background: var(--red-candy);
     }
     
     .team-slot[data-team="azules"]::before {
-      background: #7fd4ff;
+      background: var(--ice-blue);
     }
     
     .team-name {
       font-weight: 600;
-      color: #fff;
+      color: var(--text-primary);
     }
     
     .team-score {
       font-family: 'Press Start 2P', cursive;
       font-size: 0.9rem;
-      background: linear-gradient(90deg, #ffd700, #d62828);
+      background: linear-gradient(90deg, var(--gold-star), var(--red-candy));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
@@ -213,14 +291,33 @@ interface Snowflake {
 export class LandingComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('container', { static: true }) container!: ElementRef<HTMLDivElement>;
   scores: { [key: string]: number } = {};
+  games: any[] = [];
+  isDark = true;
   private snowflakes: Snowflake[] = [];
   private animationFrame: number = 0;
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private http: HttpClient) {}
 
   ngOnInit() {
     // Initialize team scores
     this.scores = { rojas: 0, azules: 0 };
+    
+    // Load theme preference from localStorage
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    if (savedTheme) {
+      this.isDark = savedTheme === 'dark';
+      this.applyTheme();
+    }
+    
+    // Load games from catalog
+    this.http.get<any[]>('/games/catalog.json').subscribe({
+      next: (games) => {
+        this.games = games;
+      },
+      error: () => {
+        console.error('No se pudo cargar el catálogo de juegos');
+      }
+    });
   }
 
   ngAfterViewInit() {
@@ -231,6 +328,21 @@ export class LandingComponent implements OnInit, OnDestroy, AfterViewInit {
   ngOnDestroy() {
     cancelAnimationFrame(this.animationFrame);
     this.snowflakes.forEach(sf => sf.element.remove());
+  }
+
+  toggleTheme() {
+    this.isDark = !this.isDark;
+    localStorage.setItem(THEME_KEY, this.isDark ? 'dark' : 'light');
+    this.applyTheme();
+  }
+
+  private applyTheme() {
+    const html = document.documentElement;
+    if (this.isDark) {
+      html.setAttribute('data-theme', 'dark');
+    } else {
+      html.setAttribute('data-theme', 'light');
+    }
   }
 
   joinGame() {

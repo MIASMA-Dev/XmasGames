@@ -1,0 +1,37 @@
+{
+  "id": "baile-pendulum",
+  "name": "Baile del Pendulum",
+  "description": "Balancea la cabeza como un pendulum para ganar puntos. Movimiento lateral = puntos.",
+  "icon": "🤸‍♂️",
+  "accentColor": "#3a86ff",
+  
+  "sensors": ["gyroscope"],
+  
+  "minPlayers": 1,
+  "maxPlayers": 6,
+  "duration": 45,
+  
+  "inputMode": "mobile",
+  
+  "requirements": {
+    "permissions": ["gyroscope"],
+    "minVersion": { "ios": 13, "android": 8 }
+  },
+  
+  "feedback": {
+    "visual": true,
+    "sound": true,
+    "haptic": false
+  },
+  
+  "scoring": {
+    "gyroscope": {
+      "trigger": "pendulum_swing",
+      "horizontalThreshold": 45,
+      "verticalThreshold": 30,
+      "pointsPerTrigger": 2,
+      "cooldown": 800,
+      "comboWindow": 2000
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "camara-magica",
+  "name": "Cámara Mágica",
+  "description": "Apunta con la cámara a tu alrededor y captura los fantasmas rojos que aparecen.",
+  "icon": "📷",
+  "accentColor": "#7fd4ff",
+  
+  "sensors": ["camera"],
+  
+  "minPlayers": 3,
+  "maxPlayers": 6,
+  "duration": 45,
+  
+  "inputMode": "mobile",
+  
+  "requirements": {
+    "permissions": ["camera"],
+    "minVersion": { "ios": 13, "android": 8 }
+  },
+  
+  "feedback": {
+    "visual": true,
+    "sound": true,
+    "haptic": false
+  },
+  
+  "scoring": {
+    "camera": {
+      "trigger": "capture",
+      "basePoints": 6,
+      "colorBonus": {
+        "red": 3,
+        "blue": 2,
+        "green": 2
+      },
+      "comboMax": 15,
+      "comboWindow": 3000
+    }
+  }
+}

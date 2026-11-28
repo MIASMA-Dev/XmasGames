@@ -109,21 +109,43 @@ Juegos creados:
 
 ## Pendientes de Mejora
 
-### Mejora de accesibilidad
-**Estado: PENDIENTE**
+### Mejora de accesibilidad (NIVEALES ALTO)
+**Estado: EN PROGRESO ✓✓✓**
 
 Mejorar ARIA labels, contraste y focus management en los componentes:
-- Añadir labels accesibles a botones y controles
-- Mejorar contraste de colores en dark mode
-- Implementar navegación por teclado completa
+- ✅ Contraste WCAG AA (4.5:1) implementado en landing component
+- ✅ Focus outlines en botones y tarjetas de juego
+- ✅ Screen reader text (sr-only) agregado
+- ✅ Theme toggle con aria-label y title
+- ✅ Live regions para actualizaciones de puntuación
 
-### Documentar exportación de juegos
+**Tareas pendientes:**
+1. Añadir aria-describedby a tarjetas de juego con descripciones
+2. Implementar skip links para navegación
+3. Verificar contraste en master.component y player.component
+4. Añadir role="status" para feedback de error
+
+### Documentar exportación de juegos (NIVEALES MEDIO)
 **Estado: PENDIENTE**
 
 Crear guía para exportar/importar juegos:
 - Formato JSON compartible
 - Compatibilidad con otros dispositivos
 - Compartir juegos vía archivo
+
+**Plan de implementación:**
+1. Crear scripts/export-game.js - Exportar juego individualmente
+2. Crear scripts/import-game.js - Importar desde archivo
+3. Actualizar JUEGOS.md con documentación de exportación
+4. Agregar icono de download al landing page
+
+### Mejoras visuales menores (NIVEALES BAJO)
+**Estado: PENDIENTE**
+
+- Animaciones de entrada para juegos al cargar
+- Efectos hover más suaves
+- Loading spinner durante build
+- Iconos SVG para sensores en landing
 
 ---
 

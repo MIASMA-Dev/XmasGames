@@ -1,0 +1,41 @@
+{
+  "id": "luces-ar",
+  "name": "Luces Navideñas AR",
+  "description": "Detecta y cuenta luces navideñas en la habitación. Cada luz detectada = puntos.",
+  "icon": "🎄",
+  "accentColor": "#1b998b",
+  
+  "sensors": ["camera"],
+  
+  "minPlayers": 1,
+  "maxPlayers": 6,
+  "duration": 45,
+  
+  "inputMode": "mobile",
+  
+  "requirements": {
+    "permissions": ["camera"],
+    "minVersion": { "ios": 13, "android": 8 }
+  },
+  
+  "feedback": {
+    "visual": true,
+    "sound": true,
+    "haptic": false
+  },
+  
+  "scoring": {
+    "camera": {
+      "trigger": "light_detection",
+      "basePoints": 1,
+      "colorBonus": {
+        "red": 1,
+        "green": 1,
+        "blue": 1,
+        "gold": 3
+      },
+      "maxLightsPerFrame": 20,
+      "cooldown": 200
+    }
+  }
+}

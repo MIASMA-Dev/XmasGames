@@ -36,6 +36,85 @@
     }
   },
   {
+    "id": "baile-pendulum",
+    "name": "Baile del Pendulum",
+    "description": "Balancea la cabeza como un pendulum para ganar puntos. Movimiento lateral = puntos.",
+    "icon": "🤸‍♂️",
+    "accentColor": "#3a86ff",
+    "sensors": [
+      "gyroscope"
+    ],
+    "minPlayers": 1,
+    "maxPlayers": 6,
+    "duration": 45,
+    "inputMode": "mobile",
+    "requirements": {
+      "permissions": [
+        "gyroscope"
+      ],
+      "minVersion": {
+        "ios": 13,
+        "android": 8
+      }
+    },
+    "feedback": {
+      "visual": true,
+      "sound": true,
+      "haptic": false
+    },
+    "scoring": {
+      "gyroscope": {
+        "trigger": "pendulum_swing",
+        "horizontalThreshold": 45,
+        "verticalThreshold": 30,
+        "pointsPerTrigger": 2,
+        "cooldown": 800,
+        "comboWindow": 2000
+      }
+    }
+  },
+  {
+    "id": "camara-magica",
+    "name": "Cámara Mágica",
+    "description": "Apunta con la cámara a tu alrededor y captura los fantasmas rojos que aparecen.",
+    "icon": "📷",
+    "accentColor": "#7fd4ff",
+    "sensors": [
+      "camera"
+    ],
+    "minPlayers": 3,
+    "maxPlayers": 6,
+    "duration": 45,
+    "inputMode": "mobile",
+    "requirements": {
+      "permissions": [
+        "camera"
+      ],
+      "minVersion": {
+        "ios": 13,
+        "android": 8
+      }
+    },
+    "feedback": {
+      "visual": true,
+      "sound": true,
+      "haptic": false
+    },
+    "scoring": {
+      "camera": {
+        "trigger": "capture",
+        "basePoints": 6,
+        "colorBonus": {
+          "red": 3,
+          "blue": 2,
+          "green": 2
+        },
+        "comboMax": 15,
+        "comboWindow": 3000
+      }
+    }
+  },
+  {
     "id": "cancan-elefantes",
     "name": "Cancán de Elefantes",
     "description": "Grita fuerte como un elefante - puntos por volumen extenso",
@@ -68,6 +147,47 @@
         "threshold": 70,
         "pointsPerUnit": 0.08,
         "cooldown": 400
+      }
+    }
+  },
+  {
+    "id": "canta-villancico",
+    "name": "Canta el Villancico",
+    "description": "Canta a todo pulmón para subir la estrella del árbol. ¡El más fuerte gana!",
+    "icon": "🎄",
+    "accentColor": "#2e8b57",
+    "sensors": [
+      "microphone"
+    ],
+    "minPlayers": 3,
+    "maxPlayers": 6,
+    "duration": 30,
+    "inputMode": "mobile",
+    "requirements": {
+      "permissions": [
+        "microphone"
+      ],
+      "minVersion": {
+        "ios": 13,
+        "android": 8
+      }
+    },
+    "feedback": {
+      "visual": true,
+      "sound": true,
+      "haptic": false
+    },
+    "scoring": {
+      "microphone": {
+        "trigger": "volume",
+        "threshold": 65,
+        "pointsPerUnit": 0.06,
+        "pitchBonus": {
+          "minFreq": 261.63,
+          "maxFreq": 523.25,
+          "bonusPoints": 3
+        },
+        "cooldown": 300
       }
     }
   },
@@ -138,6 +258,48 @@
         "trigger": "capture",
         "points": 5,
         "cooldown": 1500
+      }
+    }
+  },
+  {
+    "id": "luces-ar",
+    "name": "Luces Navideñas AR",
+    "description": "Detecta y cuenta luces navideñas en la habitación. Cada luz detectada = puntos.",
+    "icon": "🎄",
+    "accentColor": "#1b998b",
+    "sensors": [
+      "camera"
+    ],
+    "minPlayers": 1,
+    "maxPlayers": 6,
+    "duration": 45,
+    "inputMode": "mobile",
+    "requirements": {
+      "permissions": [
+        "camera"
+      ],
+      "minVersion": {
+        "ios": 13,
+        "android": 8
+      }
+    },
+    "feedback": {
+      "visual": true,
+      "sound": true,
+      "haptic": false
+    },
+    "scoring": {
+      "camera": {
+        "trigger": "light_detection",
+        "basePoints": 1,
+        "colorBonus": {
+          "red": 1,
+          "green": 1,
+          "blue": 1,
+          "gold": 3
+        },
+        "maxLightsPerFrame": 20,
+        "cooldown": 200
       }
     }
   },
@@ -229,6 +391,84 @@
     }
   },
   {
+    "id": "papa-noel",
+    "name": "Papá Noel AR",
+    "description": "Usa la cámara para convertir tu rostro en el de Papá Noel. Momentos aleatorios otorgan puntos extra.",
+    "icon": "🎅",
+    "accentColor": "#ff6b6b",
+    "sensors": [
+      "camera"
+    ],
+    "minPlayers": 1,
+    "maxPlayers": 6,
+    "duration": 40,
+    "inputMode": "mobile",
+    "requirements": {
+      "permissions": [
+        "camera"
+      ],
+      "minVersion": {
+        "ios": 13,
+        "android": 8
+      }
+    },
+    "feedback": {
+      "visual": true,
+      "sound": true,
+      "haptic": false
+    },
+    "scoring": {
+      "camera": {
+        "trigger": "filter_activated",
+        "basePoints": 3,
+        "bonusTrigger": "santa_hat_detected",
+        "bonusPoints": 5,
+        "cooldown": 3000
+      }
+    }
+  },
+  {
+    "id": "reloj-navidad",
+    "name": "Reloj de Navidad",
+    "description": "Adivina el momento exacto: cuando el temporizador llegue a 0. Usa el giroscopio para pausar en el momento preciso.",
+    "icon": "⏰",
+    "accentColor": "#ffd700",
+    "sensors": [
+      "gyroscope"
+    ],
+    "minPlayers": 1,
+    "maxPlayers": 4,
+    "duration": 60,
+    "inputMode": "mobile",
+    "requirements": {
+      "permissions": [
+        "gyroscope"
+      ],
+      "minVersion": {
+        "ios": 13,
+        "android": 8
+      }
+    },
+    "feedback": {
+      "visual": true,
+      "sound": true,
+      "haptic": false
+    },
+    "scoring": {
+      "gyroscope": {
+        "trigger": "pause_at_target",
+        "targetRange": 360,
+        "precisionThreshold": 15,
+        "pointsPerTrigger": {
+          "perfect": 10,
+          "good": 5,
+          "close": 3
+        },
+        "cooldown": 2000
+      }
+    }
+  },
+  {
     "id": "sonidos-navideños",
     "name": "Sonidos Navideños",
     "description": "Imita sonidos de navidad (viento, campanas, hadas) para ganar puntos",
@@ -307,5 +547,42 @@
       "haptic": false
     },
     "scoring": {}
+  },
+  {
+    "id": "trineo-santa",
+    "name": "Trineo de Santa",
+    "description": "Inclina tu móvil para guiar el trineo y recoger regalos antes de que acabe el tiempo.",
+    "icon": "🛷",
+    "accentColor": "#d62828",
+    "sensors": [
+      "gyroscope"
+    ],
+    "minPlayers": 3,
+    "maxPlayers": 6,
+    "duration": 60,
+    "inputMode": "mobile",
+    "requirements": {
+      "permissions": [
+        "gyroscope"
+      ],
+      "minVersion": {
+        "ios": 13,
+        "android": 8
+      }
+    },
+    "feedback": {
+      "visual": true,
+      "sound": true,
+      "haptic": false
+    },
+    "scoring": {
+      "gyroscope": {
+        "trigger": "collect_item",
+        "basePoints": 5,
+        "speedBonus": 2,
+        "comboMax": 10,
+        "comboWindow": 2000
+      }
+    }
   }
 ]

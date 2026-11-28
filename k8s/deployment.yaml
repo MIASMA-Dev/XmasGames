@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: XmasGames
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: XmasGames
+  template:
+    metadata:
+      labels:
+        app: XmasGames
+    spec:
+      containers:
+        - name: XmasGames
+          image: registry.miasma.dev/XmasGames:latest
+          ports:
+            - containerPort: 3000
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi

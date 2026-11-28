@@ -1,0 +1,40 @@
+{
+  "id": "reloj-navidad",
+  "name": "Reloj de Navidad",
+  "description": "Adivina el momento exacto: cuando el temporizador llegue a 0. Usa el giroscopio para pausar en el momento preciso.",
+  "icon": "⏰",
+  "accentColor": "#ffd700",
+  
+  "sensors": ["gyroscope"],
+  
+  "minPlayers": 1,
+  "maxPlayers": 4,
+  "duration": 60,
+  
+  "inputMode": "mobile",
+  
+  "requirements": {
+    "permissions": ["gyroscope"],
+    "minVersion": { "ios": 13, "android": 8 }
+  },
+  
+  "feedback": {
+    "visual": true,
+    "sound": true,
+    "haptic": false
+  },
+  
+  "scoring": {
+    "gyroscope": {
+      "trigger": "pause_at_target",
+      "targetRange": 360,
+      "precisionThreshold": 15,
+      "pointsPerTrigger": {
+        "perfect": 10,
+        "good": 5,
+        "close": 3
+      },
+      "cooldown": 2000
+    }
+  }
+}

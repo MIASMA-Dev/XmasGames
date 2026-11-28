@@ -1,0 +1,40 @@
+{
+  "id": "canta-villancico",
+  "name": "Canta el Villancico",
+  "description": "Canta a todo pulmón para subir la estrella del árbol. ¡El más fuerte gana!",
+  "icon": "🎄",
+  "accentColor": "#2e8b57",
+  
+  "sensors": ["microphone"],
+  
+  "minPlayers": 3,
+  "maxPlayers": 6,
+  "duration": 30,
+  
+  "inputMode": "mobile",
+  
+  "requirements": {
+    "permissions": ["microphone"],
+    "minVersion": { "ios": 13, "android": 8 }
+  },
+  
+  "feedback": {
+    "visual": true,
+    "sound": true,
+    "haptic": false
+  },
+  
+  "scoring": {
+    "microphone": {
+      "trigger": "volume",
+      "threshold": 65,
+      "pointsPerUnit": 0.06,
+      "pitchBonus": {
+        "minFreq": 261.63,
+        "maxFreq": 523.25,
+        "bonusPoints": 3
+      },
+      "cooldown": 300
+    }
+  }
+}

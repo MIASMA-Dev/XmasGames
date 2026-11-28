@@ -1,4 +1,5 @@
 :root {
+  /* Light mode colors */
   --snow-white: #f4f7fa;
   --ice-blue: #7fd4ff;
   --deep-night: #0d1b2a;
@@ -6,13 +7,60 @@
   --red-candy: #d62828;
   --gold-star: #ffd700;
   --panel-bg: rgba(13, 27, 42, 0.92);
+  --text-primary: #e8f0fe;
+  --text-secondary: #a3c2f0;
+  --card-bg: rgba(13, 27, 42, 0.92);
+  --card-border: rgba(127, 212, 255, 0.25);
+  --tile-size: 12px;
+
+  /* Dark mode overrides (default) */
+  --bg-gradient: linear-gradient(180deg, #0b1220 0%, #14273f 55%, #1c3a52 100%);
+  --bg-tile: #0d1b2a;
+  --contrast-ratio: 4.5;
+}
+
+/* Dark mode (default, no toggle needed) */
+html[data-theme="dark"],
+html:not([data-theme]) {
+  --snow-white: #f4f7fa;
+  --ice-blue: #7fd4ff;
+  --deep-night: #0d1b2a;
+  --pine-green: #2e8b57;
+  --red-candy: #d62828;
+  --gold-star: #ffd700;
+  --panel-bg: rgba(13, 27, 42, 0.92);
+  --text-primary: #e8f0fe;
+  --text-secondary: #a3c2f0;
+  --card-bg: rgba(13, 27, 42, 0.92);
+  --card-border: rgba(127, 212, 255, 0.25);
+  --bg-gradient: linear-gradient(180deg, #0b1220 0%, #14273f 55%, #1c3a52 100%);
+  --bg-tile: #0d1b2a;
+  --contrast-ratio: 4.5;
+}
+
+/* Light mode for toggle */
+html[data-theme="light"] {
+  --snow-white: #1a1a1a;
+  --ice-blue: #1976d2;
+  --deep-night: #fff;
+  --pine-green: #2e7d32;
+  --red-candy: #c62828;
+  --gold-star: #ff8f00;
+  --panel-bg: rgba(255, 255, 255, 0.95);
+  --text-primary: #212121;
+  --text-secondary: #757575;
+  --card-bg: rgba(255, 255, 255, 0.95);
+  --card-border: rgba(25, 118, 210, 0.3);
+  --bg-gradient: linear-gradient(180deg, #f5f7fa 0%, #e3eafc 55%, #cbd8f5 100%);
+  --bg-tile: #f0f4f8;
+  --contrast-ratio: 7.0;
 }
 
 html, body {
   height: 100%;
   margin: 0;
   font-family: 'Fredoka', 'Segoe UI', sans-serif;
-  background: linear-gradient(180deg, #0b1220 0%, #14273f 55%, #1c3a52 100%);
+  background: var(--bg-gradient);
   color: var(--snow-white);
   -webkit-tap-highlight-color: transparent;
 }

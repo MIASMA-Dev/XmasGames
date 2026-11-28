@@ -1,0 +1,36 @@
+{
+  "id": "papa-noel",
+  "name": "Papá Noel AR",
+  "description": "Usa la cámara para convertir tu rostro en el de Papá Noel. Momentos aleatorios otorgan puntos extra.",
+  "icon": "🎅",
+  "accentColor": "#ff6b6b",
+  
+  "sensors": ["camera"],
+  
+  "minPlayers": 1,
+  "maxPlayers": 6,
+  "duration": 40,
+  
+  "inputMode": "mobile",
+  
+  "requirements": {
+    "permissions": ["camera"],
+    "minVersion": { "ios": 13, "android": 8 }
+  },
+  
+  "feedback": {
+    "visual": true,
+    "sound": true,
+    "haptic": false
+  },
+  
+  "scoring": {
+    "camera": {
+      "trigger": "filter_activated",
+      "basePoints": 3,
+      "bonusTrigger": "santa_hat_detected",
+      "bonusPoints": 5,
+      "cooldown": 3000
+    }
+  }
+}

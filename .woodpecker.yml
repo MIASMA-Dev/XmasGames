@@ -1,0 +1,22 @@
+when:
+  - event: push
+    branch: main
+
+steps:
+  - name: build
+    image: docker:24
+    environment:
+      DOCKER_HOST: tcp://docker:2375
+    commands:
+      - docker build -t registry.miasma.dev/XmasGames:latest .
+      - docker push registry.miasma.dev/XmasGames:latest
+
+  - name: deploy
+    image: bitnami/kubectl:latest
+    environment:
+      KUBECONFIG: /root/.kube/config
+    commands:
+      - kubectl apply -f k8s/ -n default
+      - kubectl rollout status deployment/XmasGames -n default --timeout=120s
+    volumes:
+      - /root/.kube/config:/root/.kube/config:ro

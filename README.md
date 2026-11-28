@@ -8,7 +8,7 @@ ordenador actúa como **panel de organización/espectación**.
 
 - 📡 **Red local** (sin internet): servidor Node.js + Socket.IO en el PC,
   front Angular servido en el mismo PC.
-- 📱 **3 minijuegos de sensores**:
+- 🎮 **3 minijuegos de sensores**:
   | Juego | Sensor |
   |---|---|
   | 🛷 Trineo de Santa | giroscopio |
@@ -20,6 +20,7 @@ ordenador actúa como **panel de organización/espectación**.
   (mínimo 3, sin tope máximo).
 - ➕ **Carga simple de juegos**: copia un JSON a `public/games/` y se suma al
   catálogo (ver sección «Añadir un juego»).
+- 🌓 **Tema oscuro/claro**: toggle con persistencia y contraste accesible WCAG.
 
 ## Arquitectura
 
@@ -34,15 +35,15 @@ ordenador actúa como **panel de organización/espectación**.
 - `server.js` — servidor de señalización Socket.IO + lógica de partida
   (cuenta atrás, timer, puntuaciones).
 - `src/app/` — Angular 22 (componentes standalone, sin NgModules):
-  - `pages/lobby/` — pantalla inicial: elegir rol.
+  - `landing/` — pantalla de bienvenida con preview de juegos y toggle tema.
   - `pages/master/` — panel de organización/espectación.
   - `pages/player/` — vista del equipo (móvil): juega con sensores.
   - `services/socket.service.ts` — conexión Socket.IO.
   - `services/sensor.service.ts` — giroscopio, micrófono y cámara
     (con permisos iOS 13+).
   - `services/game.service.ts` — estado global (juegos, equipos, ranking).
-  - `config/games.catalog.ts` — catálogo por defecto.
-- `public/games/*.json` — catálogo extendido: **cargar juegos nuevos sin tocar código**.
+  - `app-routing.module.ts` — rutas de la aplicación.
+- `public/games/*.json` — 16 juegos con scoring configurables.
 
 ## Puesta en marcha
 
@@ -79,6 +80,43 @@ npm run build
 
 El bundle resultante se genera en `dist/main.js` y sirve desde `serve.js`.
 
+## Juegos Disponibles
+
+| Juego | Sensor | Icono |
+|---|---|---|
+| Trineo de Santa | giroscopio | 🛷 |
+| Canta el Villancico | micrófono | 🎄 |
+| Cámara Mágica | cámara | 📷 |
+| Filtra Fantasmas | cámara | 👻 |
+| Sonidos Navideños | micrófono | 🔔 |
+| Obleas Volador | giroscopio | 🦅 |
+| Toca la Luz | touch | ✨ |
+| Toca los Esteros | touch | ⭐ |
+| Baile del Pendulum | giroscopio | 🤸‍♂️ |
+| Reloj de Navidad | giroscopio | ⏰ |
+| Papá Noel AR | cámara | 🎅 |
+| Luces Navideñas AR | cámara | 🎄 |
+| Captura Sorpresa | cámara | 📸 |
+| Cancán de Elefantes | micrófono | 🐘 |
+| Acelerón Navarra | giroscopio | 🚀 |
+| Reto Navideño 360° | multisensor | 🎄🎁🎅 |
+
+## Añadir un juego
+
+1. Copia `public/games/_plantilla.json` → `public/games/mi-juego.json`.
+2. Edita los campos necesarios.
+3. Ejecuta `npm run build`.
+4. Reinicia el servidor con `npm start`.
+5. El juego aparecerá automáticamente.
+
+**Campos principales:**
+- `id`, `name`, `description`, `icon`, `accentColor`
+- `sensors`: array de sensores (`gyroscope`, `microphone`, `camera`, o vacío para touch)
+- `duration`: duración en segundos
+- `scoring`: reglas de puntuación por tipo de sensor
+
+Ver `docs/specs/JUEGOS.md` para documentación completa.
+
 ## Seguridad en LAN
 
 1. Copia `public/games/_plantilla.json` → `public/games/mi-juego.json`.
@@ -97,9 +135,10 @@ El bundle resultante se genera en `dist/main.js` y sirve desde `serve.js`.
 
 La aplicación muestra una pantalla de bienvenida con:
 - ❆ Nieve animada en CSS
-- Vista previa de los 9 juegos disponibles
+- Vista previa de los 16 juegos disponibles
 - Botón "Comenzar" para unirse a la partida
 - Muestra de equipos con puntajes
+- Toggle tema oscuro/claro
 
 ## Tests
 
@@ -110,15 +149,18 @@ npm test           # Ejecutar todos los tests (Node.js test runner)
 ### Tests disponibles
 
 - **Servidor** (`tests/server.test.js`): 3 tests (CORS, límites de clientes, scoring)
-- **Frontend** (64 tests unitarios):
+- **Frontend** (79 tests unitarios):
   - `game.service.test.js`: Lógica de equipos, juego, ranking
   - `master.component.test.js`: Estado, selección, ciclo de juego
   - `player.component.test.js`: Estado de jugador, sensores, UI
+  - `landing.component.test.js`: Tema, juegos, accesibilidad (15 tests nuevos)
   - `sensor.service.test.js`: Permisos y lecturas de sensores
   - `socket.service.test.js`: Comunicación WebSocket
 
 ## Estado del proyecto
 
 - Fase: v1.0 — Build funcional con esbuild, TypeScript sin errores.
+- Tests pasados: 79
+- Juegos: 16 (5 base + 11 nuevos)
 - Ver `docs/_estado.md` para detalles del estado actualizado.
 - Ver `docs/specs/SPEC_FUNCIONAL.md` y `docs/specs/SPEC_TECNICA.md` para especificaciones.
