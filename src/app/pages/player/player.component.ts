@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject, signal, effect } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, signal, effect, Injector, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { GameService } from '../../services/game.service';
@@ -187,6 +187,8 @@ export class PlayerComponent implements OnInit, OnDestroy {
   private gameService = inject(GameService);
   private socketService = inject(SocketService);
   private sensorService = inject(SensorService);
+  private injector = inject(Injector);
+  private cdr = inject(ChangeDetectorRef);
 
   // ── Estado ──
   teamId = signal('');
@@ -221,16 +223,21 @@ export class PlayerComponent implements OnInit, OnDestroy {
     // Conectar como jugador
     this.socketService.connect('player', teamId);
     this.socketService.joinTeam(teamId, info.name, navigator.userAgent.slice(0, 30));
+    const mark = () => this.cdr.detectChanges();
+    this.socketService.onGameState.subscribe(mark);
+    this.socketService.onGameStart.subscribe(mark);
+    this.socketService.onGameCountdown.subscribe(mark);
+    this.socketService.onGameEnd.subscribe(mark);
 
     // Efecto para actualizar estado
     this.stateEffect = effect(() => {
-      const gs = this.gameService.gameState();
+      const gs: any = this.gameService.gameState();
       if (gs) {
-        this.gameState.set(gs.status);
-        const team = gs.teams?.find(t => t.id === teamId);
-        if (team) this.score.set(team.score);
+        this.gameState.set(gs.gameState || gs.status || 'waiting');
+        const team = (gs.teams || []).find((t: any) => t.id === teamId);
+        if (team) this.score.set(team.score || 0);
       }
-    });
+    }, { injector: this.injector });
 
     // Listeners del socket
     this.socketService.onGameStart.subscribe(() => {
