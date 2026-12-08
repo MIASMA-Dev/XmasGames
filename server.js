@@ -303,6 +303,23 @@ io.on('connection', (socket) => {
   });
 
   // ── Master: iniciar juego ──
+  socket.on('master.add-team', (data) => {
+    const name = (data?.name || `Equipo ${state.teams.length + 1}`).toString().slice(0, 24);
+    const id = data?.id || `team-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    if (!state.teams.find(t => t.id === id)) {
+      state.teams.push({ id, name, score: 0, status: 'waiting' });
+    }
+    io.emit('teams.update', { teams: state.teams });
+    io.emit('lobby.update', { teams: state.teams });
+  });
+
+  socket.on('master.remove-team', (data) => {
+    const id = data?.id;
+    state.teams = state.teams.filter(t => t.id !== id);
+    io.emit('teams.update', { teams: state.teams });
+    io.emit('lobby.update', { teams: state.teams });
+  });
+
   socket.on('master.start-game', (data) => {
     const duration = data.duration || 60;
     if (!state.gameId) {

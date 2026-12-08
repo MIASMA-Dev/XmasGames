@@ -186,20 +186,25 @@ let alertPlayed = false;
       </div>
 
       <div class="teams-panel panel">
-        <h2>🏆 Clasificación</h2>
+        <h2>Equipos</h2>
+        <div style="display:flex; gap:8px; margin:8px 0 12px;">
+          <input [(ngModel)]="newTeamName" placeholder="Nombre del equipo" style="flex:1; padding:8px; border-radius:8px; border:1px solid #ccc;" />
+          <button class="btn" (click)="addTeam()">+ Agregar</button>
+        </div>
         @for (team of ranking(); track team.id) {
           <div class="team-item">
             <span class="team-rank">#{{ $index + 1 }}</span>
             <span style="flex: 1;">
               {{ team.name }}
-              <span class="status-badge" [class]="team.status">
-                {{ statusText(team.status) }}
-              </span>
+              <span class="status-badge" [class]="team.status">{{ statusText(team.status) }}</span>
+              <div style="font-size:12px; opacity:.8; word-break:break-all;">{{ playerUrl(team.id) }}</div>
             </span>
             <span class="team-score">{{ team.score }} pts</span>
+            <button class="btn btn--ghost" (click)="copyLink(team.id)">Copiar</button>
+            <button class="btn btn--ghost" (click)="removeTeam(team.id)">Quitar</button>
           </div>
         } @empty {
-          <p style="color: var(--ice-blue);">No hay equipos conectados</p>
+          <p style="color: var(--ice-blue);">No hay equipos. Añade uno para compartir el enlace.</p>
         }
       </div>
 
@@ -223,6 +228,7 @@ export class MasterComponent implements OnInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
   private audioCtx: AudioContext | null = null;
   customDuration = 60;
+  newTeamName = '';
 
   // ── Estado ──
   games = this.gameService.games;
@@ -334,5 +340,25 @@ export class MasterComponent implements OnInit, OnDestroy {
 
   resetGame(): void {
     this.gameService.resetGame();
+  }
+
+  addTeam(): void {
+    const name = (this.newTeamName || '').trim() || `Equipo ${this.gameService.teams().length + 1}`;
+    this.socketService.addTeam(name);
+    this.newTeamName = '';
+  }
+
+  removeTeam(id: string): void {
+    this.socketService.removeTeam(id);
+  }
+
+  playerUrl(teamId: string): string {
+    if (typeof window === 'undefined') return `/player/${teamId}`;
+    return `${window.location.origin}/player/${teamId}`;
+  }
+
+  async copyLink(teamId: string): Promise<void> {
+    const url = this.playerUrl(teamId);
+    try { await navigator.clipboard.writeText(url); } catch {}
   }
 }

@@ -113,6 +113,14 @@ export class SocketService {
     this.emit(SOCKET_EVENTS.MASTER.RESET_GAME, {});
   }
 
+  addTeam(name: string): void {
+    this.emit('master.add-team', { name });
+  }
+
+  removeTeam(id: string): void {
+    this.emit('master.remove-team', { id });
+  }
+
   setTeamName(teamId: string, name: string): void {
     this.emit(SOCKET_EVENTS.MASTER.SET_TEAM_NAME, { teamId, name });
   }
