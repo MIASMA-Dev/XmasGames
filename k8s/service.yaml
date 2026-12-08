@@ -1,11 +1,11 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: XmasGames
+  name: xmasgames
   namespace: default
 spec:
   selector:
-    app: XmasGames
+    app: xmasgames
   ports:
     - port: 80
       targetPort: 3000

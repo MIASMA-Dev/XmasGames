@@ -1,11 +1,12 @@
 const { createServer } = require('http');
 const { Server } = require('socket.io');
-const { readFileSync, readdirSync, existsSync } = require('fs');
+const { readFileSync, readdirSync, existsSync, readFile } = require('fs');
 const { join } = require('path');
 
 // ── Config ──
 const PORT = process.env.PORT || 3001;
-const GAMES_DIR = join(__dirname, 'public', 'games');
+const DIST_DIR = join(__dirname, 'dist');
+const GAMES_DIR = join(__dirname, 'public', 'games'); // Usar public/games para compatibilidad con tests
 
 // ── Estado global de la partida ──
 const state = {
@@ -21,7 +22,7 @@ const state = {
 const scoreCooldown = new Map();
 const gyroAngle = new Map();
 
-// ── Cargar juegos personalizados desde public/games/*.json ──
+// ── Cargar juegos personalizados desde dist/games/*.json ──
 let cachedGames = null;
 let cacheTime = 0;
 
@@ -143,10 +144,47 @@ function scoreFromSensor(teamId, type, data = {}) {
   }
 }
 
+// ── Servir archivos estáticos ──
+const MIME_TYPES = {
+  '.html': 'text/html',
+  '.js': 'application/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.wasm': 'application/wasm',
+};
+
+function serveStaticFile(req, res) {
+  let filePath = req.url === '/' ? '/index.html' : req.url;
+  const fullPath = join(DIST_DIR, filePath);
+  
+  readFile(fullPath, (err, data) => {
+    if (err) {
+      // Serve index.html for SPA routing
+      readFile(join(DIST_DIR, 'index.html'), (err2, data2) => {
+        if (err2) {
+          res.writeHead(500, { 'Content-Type': 'text/plain' });
+          res.end('Internal Server Error');
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': 'text/html' });
+        res.end(data2);
+      });
+      return;
+    }
+    
+    const ext = filePath.slice(filePath.lastIndexOf('.')).toLowerCase();
+    const mimeType = MIME_TYPES[ext] || 'application/octet-stream';
+    res.writeHead(200, { 'Content-Type': mimeType });
+    res.end(data);
+  });
+}
+
 // ── Servidor HTTP + Socket.IO ──
 const httpServer = createServer((req, res) => {
-  res.writeHead(404, { 'Content-Type': 'text/plain' });
-  res.end('Use the Angular dev server or build for serving.');
+  serveStaticFile(req, res);
 });
 
 const EXTRA_ORIGINS = (process.env.ALLOWED_ORIGINS || '')

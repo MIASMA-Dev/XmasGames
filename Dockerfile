@@ -11,9 +11,8 @@ FROM node:20-alpine
 WORKDIR /app
 COPY --from=builder /app/package*.json ./
 RUN npm ci --only=production
+# Copiar solo lo necesario para servir (no public/ que está vacío o innecesario)
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/server.js ./
-COPY --from=builder /app/serve.js ./
-COPY --from=builder /app/public ./public
-EXPOSE 3000
-CMD ["npm", "start"]
+EXPOSE 3001
+CMD ["node", "server.js"]

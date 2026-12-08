@@ -1,23 +1,26 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: XmasGames
+  name: xmasgames
   namespace: default
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: XmasGames
+      app: xmasgames
   template:
     metadata:
       labels:
-        app: XmasGames
+        app: xmasgames
     spec:
       containers:
-        - name: XmasGames
-          image: registry.miasma.dev/XmasGames:latest
+        - name: xmasgames
+          image: registry.miasma.dev/xmasgames:v1.0.0
           ports:
-            - containerPort: 3000
+            - containerPort: 3001
+          env:
+            - name: NODE_ENV
+              value: "production"
           resources:
             requests:
               cpu: 100m

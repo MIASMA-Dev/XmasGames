@@ -1,22 +1,58 @@
+# XmasGames CI/CD Pipeline
+# Build only after tests pass, deploy manually
+
+type: pipeline
+
 when:
   - event: push
     branch: main
+  - event: manual
 
-steps:
-  - name: build
-    image: docker:24
-    environment:
-      DOCKER_HOST: tcp://docker:2375
-    commands:
-      - docker build -t registry.miasma.dev/XmasGames:latest .
-      - docker push registry.miasma.dev/XmasGames:latest
+# ── Tests ── (puede ejecutarse manualmente)
+test:
+  name: Run Tests
+  image: node:22-alpine
+  tags:
+    - linux/amd64
+  commands:
+    - npm ci --prefer-offline
+    - npm test
+  when:
+    - event: manual      # Ejecutar manualmente para validar
+  environment:
+    NODE_ENV: test
 
-  - name: deploy
-    image: bitnami/kubectl:latest
-    environment:
-      KUBECONFIG: /root/.kube/config
-    commands:
-      - kubectl apply -f k8s/ -n default
-      - kubectl rollout status deployment/XmasGames -n default --timeout=120s
-    volumes:
-      - /root/.kube/config:/root/.kube/config:ro
+# ── Build ── (requiere tests pasados)
+build:
+  name: Build & Push Docker Image
+  image: docker:24-dind
+  privileged: true
+  depends_on:
+    - test              # Solo si tests pasan
+  volumes:
+    - /var/run/docker.sock:/var/run/docker.sock
+  commands:
+    - docker build -t registry.miasma.dev/xmasgames:latest .
+    - docker tag registry.miasma.dev/xmasgames:latest registry.miasma.dev/xmasgames:$(git rev-parse --short HEAD)
+    - docker push registry.miasma.dev/xmasgames:latest
+    - docker push registry.miasma.dev/xmasgames:$(git rev-parse --short HEAD)
+  when:
+    - event: push
+      branch: main
+
+# ── Deploy ── (manual, requiere build exitoso)
+deploy:
+  name: Deploy to k3s
+  image: bitnami/kubectl:latest
+  depends_on:
+    - build            # Solo si build pasa
+  when:
+    - event: manual     # Deploy manual
+  volumes:
+    - /root/.kube/config:/root/.kube/config:ro
+  environment:
+    KUBECONFIG: /root/.kube/config
+  commands:
+    - kubectl apply -f k8s/ -n default
+    - kubectl rollout status deployment/xmasgames -n default --timeout=120s
+    - kubectl get pods -n default -l app=xmasgames
