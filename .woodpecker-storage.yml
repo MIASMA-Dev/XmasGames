@@ -1,0 +1,13 @@
+# Storage configuration for Woodpecker CI/CD
+# Este archivo define los volúmenes necesarios para los jobs
+
+volumes:
+  # Docker socket for building and pushing images
+  docker-sock:
+    type: hostPath
+    path: /var/run/docker.sock
+    
+  # kubeconfig for kubectl access
+  kubeconfig:
+    type: hostPath
+    path: /root/.kube/config
