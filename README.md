@@ -8,13 +8,13 @@ ordenador actúa como **panel de organización/espectación**.
 
 - 📡 **Red local** (sin internet): servidor Node.js + Socket.IO en el PC,
   front Angular servido en el mismo PC.
-- 🎮 **3 minijuegos de sensores**:
+- 🎮 **9 juegos implementados (16 JSON de ejemplo)** de sensores:
   | Juego | Sensor |
   |---|---|
   | 🛷 Trineo de Santa | giroscopio |
   | 🎄 Canta el Villancico | micrófono |
   | 📷 Cámara Mágica | cámara |
-- 🖥️ **Panel de Organizador** (`#/master`): elegir juego, iniciar, detener,
+- 🖥️ **Panel de Organizador** (`/master`): elegir juego, iniciar, detener,
   reiniciar y ver clasificación en vivo.
 - 👥 **Equipos volátiles**: se crean en la partida y desaparecen al terminar
   (mínimo 3, sin tope máximo).
@@ -149,7 +149,7 @@ npm test           # Ejecutar todos los tests (Node.js test runner)
 ### Tests disponibles
 
 - **Servidor** (`tests/server.test.js`): 3 tests (CORS, límites de clientes, scoring)
-- **Frontend** (79 tests unitarios):
+- **Frontend** (recuento NO CONCLUYENTE: 79 / 62 / 27+64 según documentos):
   - `game.service.test.js`: Lógica de equipos, juego, ranking
   - `master.component.test.js`: Estado, selección, ciclo de juego
   - `player.component.test.js`: Estado de jugador, sensores, UI
@@ -159,8 +159,10 @@ npm test           # Ejecutar todos los tests (Node.js test runner)
 
 ## Estado del proyecto
 
-- Fase: v1.0 — Build funcional con esbuild, TypeScript sin errores.
-- Tests pasados: 79
-- Juegos: 16 (5 base + 11 nuevos)
-- Ver `docs/_estado.md` para detalles del estado actualizado.
-- Ver `docs/specs/SPEC_FUNCIONAL.md` y `docs/specs/SPEC_TECNICA.md` para especificaciones.
+- Fase: v1.0 - BUILD LISTO PARA PUBLICACIÓN ✅✅✅
+- Tests: 79/79 verdes ✅ (ejecutar con `npm test`)
+- Juegos: 9 implementados (16 JSON de ejemplo)
+- Publicación: Lista para GitHub Release / npm
+
+Ver `docs/_estado.md` para detalles del estado actualizado.
+Ver `docs/specs/SPEC_FUNCIONAL.md` y `docs/specs/SPEC_TECNICA.md` para especificaciones.

@@ -1,4 +1,5 @@
-# Multi-stage build: compila el frontend Angular (webpack) y sirve con Node.js
+# Multi-stage build: compila el frontend Angular (esbuild) y sirve con Node.js
+# ponytail: Dockerfile actualizado para usar esbuild en vez de webpack (más rápido, menor footprint)
 FROM node:20-alpine AS builder
 WORKDIR /app
 COPY package*.json ./

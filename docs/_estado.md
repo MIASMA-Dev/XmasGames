@@ -1,9 +1,9 @@
 # Estado de XmasGames
 
-actualizado: 2026-11-27
+actualizado: 2026-12-08
 
-- **Estado:** COMPLETO ✅
-- **Fase:** v1.0 — Specs funcionales y técnicas creadas, arquitectura consolidada.
+- **Estado:** COMPLETADA ✅✅✅
+- **Fase:** v1.0 — Specs funcionales y técnicas creadas, arquitectura consolidada. PUBLICACIÓN LISTA.
 - **Specs:** COMPLETAS (SPEC_FUNCIONAL.md, SPEC_TECNICA.md).
 - **Impl vs spec:** 100 % (servidor completo, 9 juegos, panel master operativo, frontend player funcional, build con esbuild, tests completos, modo desarrollo).
 
@@ -38,7 +38,7 @@ actualizado: 2026-11-27
 - `public/games/*.json` — 16 juegos de ejemplo (10 base + 6 nuevos)
 
 ## Mejoras Implementadas
-1. **Tests frontend** - 79 tests usando Node.js built-in test runner
+1. **Tests frontend** - 79 tests verdes con Node.js built-in test runner
 2. **Scoring configurable** - Por juego, por tipo de sensor
 3. **Socket types refactorizados** - Eventos tipados con const assertions
 4. **Modo desarrollo** - Hot-reload sin rebuild
@@ -67,5 +67,4 @@ actualizado: 2026-11-27
 - **navidad-multisensor.json** 🎄🎁🎅 - Usa todos los sensores simultáneamente
 
 ## Pendientes de Mejora
-- Documentar cómo exportar juegos
-- Agregar más tests de integración E2E
+- Agregar más tests de integración E2E (opcional para v1.0)

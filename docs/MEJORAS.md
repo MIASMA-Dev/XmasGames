@@ -26,7 +26,7 @@ Se crearon tests unitarios usando el test runner nativo de Node.js.
 - `tests/socket.mock.js` (mock reutilizable)
 - `tests/README.md` (documentación)
 
-**Total: 62 tests pasados**
+**Total: NO CONCLUYENTE (recuentos documentados: 79 / 62 / 27+64)**
 
 ### 3. ✅ Cargar catálogo excluyendo _plantilla.json
 **Estado: COMPLETADO**
