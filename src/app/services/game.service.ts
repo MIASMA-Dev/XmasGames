@@ -136,23 +136,32 @@ export class GameService {
 
   // ── Listeners del socket ──
   private setupSocketListeners(): void {
-    this.socket.onGameState.subscribe((state: GameState) => {
+    this.socket.onGameState.subscribe((data: any) => {
+      const state = data?.gameState ?? data;
       this._gameState.set(state);
-      if (state.teams) {
-        this._teams.set(state.teams);
-      }
+      const teams = state?.teams ?? data?.teams;
+      if (Array.isArray(teams)) this._teams.set(teams);
     });
 
-    this.socket.onTeamsUpdate.subscribe((teams: Team[]) => {
-      this._teams.set(teams);
+    this.socket.onTeamsUpdate.subscribe((data: any) => {
+      const teams = Array.isArray(data) ? data : data?.teams;
+      if (Array.isArray(teams)) this._teams.set(teams);
     });
 
-    this.socket.onGameStart.subscribe(() => {
-      this._teams.update((prev) => prev.map((t) => ({ ...t, status: 'playing' })));
+    this.socket.onGameStart.subscribe((data: any) => {
+      this._gameState.update(s => ({ ...(s || { gameId: data?.gameId || this._currentGame()?.id || null, timeLeft: data?.duration || 0, teams: this._teams() }), gameState: 'playing' as const, timeLeft: data?.duration ?? s?.timeLeft ?? 0 }));
+      this._teams.update((prev) => prev.map((t) => ({ ...t, status: 'playing' as const })));
     });
 
-    this.socket.onGameEnd.subscribe(() => {
-      this._teams.update((prev) => prev.map((t) => ({ ...t, status: 'finished' })));
+    this.socket.onGameCountdown.subscribe((count: number) => {
+      this._gameState.update(s => ({ ...(s || { gameId: this._currentGame()?.id || null, teams: this._teams() }), gameState: 'countdown' as const, timeLeft: count as any }));
+    });
+
+    this.socket.onGameEnd.subscribe((data: any) => {
+      const teams = Array.isArray(data) ? data : data?.teams;
+      if (Array.isArray(teams)) this._teams.set(teams);
+      this._gameState.update(s => ({ ...(s || { gameId: this._currentGame()?.id || null, timeLeft: 0, teams: this._teams() }), gameState: 'finished', timeLeft: 0 }));
+      this._teams.update((prev) => prev.map((t) => ({ ...t, status: 'finished' as const })));
     });
   }
 }

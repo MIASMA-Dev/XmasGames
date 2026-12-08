@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject, computed, effect } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, computed, effect, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GameService } from '../../services/game.service';
@@ -220,12 +220,13 @@ let alertPlayed = false;
 export class MasterComponent implements OnInit, OnDestroy {
   private gameService = inject(GameService);
   private socketService = inject(SocketService);
+  private cdr = inject(ChangeDetectorRef);
   private audioCtx: AudioContext | null = null;
   customDuration = 60;
 
   // ── Estado ──
   games = this.gameService.games;
-  connected = this.socketService.connected ? () => this.socketService.connected : () => false;
+  connected = this.socketService.connectedSig;
   selectedGameId = computed(() => this.gameService.currentGame()?.id || '');
 
   // Temporizador visual mejorado
@@ -248,6 +249,12 @@ export class MasterComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.socketService.connect('master');
+    const mark = () => this.cdr.detectChanges();
+    this.socketService.onGameState.subscribe(mark);
+    this.socketService.onGameStart.subscribe(mark);
+    this.socketService.onGameCountdown.subscribe(mark);
+    this.socketService.onGameEnd.subscribe(mark);
+    this.socketService.onTeamsUpdate.subscribe(mark);
     this.setupAudio();
   }
 

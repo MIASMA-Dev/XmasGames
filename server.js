@@ -11,12 +11,22 @@ const GAMES_DIR = join(__dirname, 'public', 'games'); // Usar public/games para 
 // ── Estado global de la partida ──
 const state = {
   gameId: null,
-  gameDef: null, // Referencia al GameDef cargado
-  gameState: 'waiting', // waiting | countdown | playing | finished
+  gameDef: null,
+  gameState: 'waiting',
   timeLeft: 0,
   teams: [],
   timer: null,
 };
+
+function publicState() {
+  return {
+    gameId: state.gameId,
+    gameDef: state.gameDef,
+    gameState: state.gameState,
+    timeLeft: state.timeLeft,
+    teams: state.teams,
+  };
+}
 
 // ── Caché de scoring por juego ──
 const scoreCooldown = new Map();
@@ -184,6 +194,7 @@ function serveStaticFile(req, res) {
 
 // ── Servidor HTTP + Socket.IO ──
 const httpServer = createServer((req, res) => {
+  if (req.url && req.url.startsWith('/socket.io')) return;
   serveStaticFile(req, res);
 });
 
@@ -193,7 +204,7 @@ const EXTRA_ORIGINS = (process.env.ALLOWED_ORIGINS || '')
   .filter(Boolean);
 
 function isAllowedOrigin(origin) {
-  if (!origin) return true; // clientes nativos / scripts
+  if (!origin) return true;
   if (EXTRA_ORIGINS.includes(origin)) return true;
   try {
     const url = new URL(origin);
@@ -202,6 +213,7 @@ function isAllowedOrigin(origin) {
     if (/^192\.168\.\d{1,3}\.\d{1,3}$/.test(host)) return true;
     if (/^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host)) return true;
     if (/^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(host)) return true;
+    if (host === 'miasma.dev' || host.endsWith('.miasma.dev')) return true;
   } catch {
     return false;
   }
@@ -219,6 +231,10 @@ const io = new Server(httpServer, {
 });
 
 // ── Handlers de Socket ──
+io.engine.on('connection_error', (err) => {
+  console.log('[conn_err]', err.code, err.message, JSON.stringify(err.context || {}));
+});
+
 io.on('connection', (socket) => {
   const role = socket.handshake.query.role || 'player';
   const teamId = socket.handshake.query.teamId;
@@ -238,7 +254,7 @@ io.on('connection', (socket) => {
       console.log(`[Game] Equipo "${teamName}" se ha unido (${tid})`);
     }
     // Enviar estado actual al nuevo jugador
-    socket.emit('game.state-update', { gameState: state });
+    socket.emit('game.state-update', { gameState: publicState() });
     // Notificar a todos
     io.emit('teams.update', { teams: state.teams });
     io.emit('lobby.update', { teams: state.teams });
@@ -282,7 +298,7 @@ io.on('connection', (socket) => {
     state.gameDef = games.find(g => g.id === data.gameId) || null;
     console.log(`[Master] Juego seleccionado: ${data.gameId}`, state.gameDef?.scoring ? '(scoring configurado)' : '(scoring por defecto)');
     io.emit('game.state-update', {
-      gameState: { ...state, gameId: data.gameId, gameDef: state.gameDef },
+      gameState: { ...publicState(), gameId: data.gameId, gameDef: state.gameDef },
     });
   });
 
@@ -359,7 +375,7 @@ io.on('connection', (socket) => {
     scoreCooldown.clear();
     gyroAngle.clear();
     state.teams.forEach(t => { t.score = 0; t.status = 'waiting'; });
-    io.emit('game.state-update', { gameState: state });
+    io.emit('game.state-update', { gameState: publicState() });
     io.emit('teams.update', { teams: state.teams });
     io.emit('lobby.update', { teams: state.teams });
   });

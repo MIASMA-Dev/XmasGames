@@ -1,4 +1,4 @@
-import { Injectable, EventEmitter } from '@angular/core';
+import { Injectable, EventEmitter, signal, NgZone, inject } from '@angular/core';
 import { io, Socket } from 'socket.io-client';
 import {
   SOCKET_EVENTS,
@@ -15,6 +15,7 @@ type SocketClient = Socket;
 @Injectable({ providedIn: 'root' })
 export class SocketService {
   private socket: SocketClient | null = null;
+  private zone = inject(NgZone);
 
   // ── Outputs (via EventEmitter for compatibility) ──
   readonly onGameState = new EventEmitter<GameState>();
@@ -27,43 +28,47 @@ export class SocketService {
   readonly onLobbyUpdate = new EventEmitter<any>();
 
   /** Estado de conexión */
-  connected = false;
+  readonly connectedSig = signal(false);
+  get connected() { return this.connectedSig(); }
+  set connected(v: boolean) { this.connectedSig.set(v); }
 
   /**
    * Conecta al servidor. Detecta automáticamente el hostname del servidor
    * para funcionar en red local.
    */
   connect(role: SocketRole, teamId?: string): void {
-    // Usar el hostname actual + puerto para red local
-    const url = `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}`;
+    const url = window.location.origin;
+    const query: Record<string, string> = { role };
+    if (teamId) query['teamId'] = teamId;
 
     this.socket = io(url, {
-      transports: ['websocket', 'polling'],
-      query: { role, teamId },
+      transports: ['polling', 'websocket'],
+      query,
       reconnection: true,
       reconnectionAttempts: 10,
       reconnectionDelay: 1000,
     });
 
-    this.socket.on('connect', () => {
+    this.socket.on('connect', () => this.zone.run(() => {
       this.connected = true;
       console.log('[Socket] Conectado como', role);
-    });
+    }));
 
-    this.socket.on('disconnect', () => {
+    this.socket.on('disconnect', () => this.zone.run(() => {
       this.connected = false;
       console.log('[Socket] Desconectado');
-    });
+    }));
 
     // ── Listeners (usando constantes) ──
-    this.socket.on(SOCKET_EVENTS.SERVER.STATE_UPDATE, (data) => this.onGameState.emit(data));
-    this.socket.on(SOCKET_EVENTS.SERVER.SCORE_UPDATE, (data) => this.onScoreUpdate.emit(data));
-    this.socket.on(SOCKET_EVENTS.SERVER.START, (data) => this.onGameStart.emit(data));
-    this.socket.on(SOCKET_EVENTS.SERVER.COUNTDOWN, (data) => this.onGameCountdown.emit(data));
-    this.socket.on(SOCKET_EVENTS.SERVER.END, (data) => this.onGameEnd.emit(data));
-    this.socket.on(SOCKET_EVENTS.SERVER.ERROR, (msg) => this.onError.emit(String(msg)));
-    this.socket.on(SOCKET_EVENTS.SERVER.TEAMS_UPDATE, (data) => this.onTeamsUpdate.emit(data));
-    this.socket.on(SOCKET_EVENTS.SERVER.LOBBY_UPDATE, (data) => this.onLobbyUpdate.emit(data));
+    const on = (event: string, handler: (data?: any) => void) => this.socket?.on(event, (data: any) => this.zone.run(() => handler(data)));
+    on(SOCKET_EVENTS.SERVER.STATE_UPDATE, (data) => this.onGameState.emit(data));
+    on(SOCKET_EVENTS.SERVER.SCORE_UPDATE, (data) => this.onScoreUpdate.emit(data));
+    on(SOCKET_EVENTS.SERVER.START, (data) => this.onGameStart.emit(data));
+    on(SOCKET_EVENTS.SERVER.COUNTDOWN, (data) => this.onGameCountdown.emit(data));
+    on(SOCKET_EVENTS.SERVER.END, (data) => this.onGameEnd.emit(data));
+    on(SOCKET_EVENTS.SERVER.ERROR, (msg) => this.onError.emit(String(msg)));
+    on(SOCKET_EVENTS.SERVER.TEAMS_UPDATE, (data) => this.onTeamsUpdate.emit(data));
+    on(SOCKET_EVENTS.SERVER.LOBBY_UPDATE, (data) => this.onLobbyUpdate.emit(data));
   }
 
   // ── Acciones de Jugador ──
