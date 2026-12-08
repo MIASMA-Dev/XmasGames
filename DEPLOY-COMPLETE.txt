@@ -1,0 +1,49 @@
+========================================
+XmasGames v1.0.0 - Deploy a ci.miasma.dev
+========================================
+
+Este archivo contiene todos los comandos para desplegar XmasGames v1.0.0 en tu k3s en 192.168.0.151
+
+PASO 1: Accede a tu k3s
+-----------------------
+Desde Proxmox o vía SSH:
+ssh root@192.168.0.151
+
+PASO 2: Navega al directorio de XmasGames (o clona el repo)
+-----------------------------------------------------------
+cd /ruta/a/XmasGames
+# o si no está clonado:
+git clone https://github.com/MIASMA-Dev/XmasGames.git
+cd XmasGames
+
+PASO 3: Ejecuta el deploy
+-------------------------
+# Login a registry (usa tus credenciales)
+docker login registry.miasma.dev
+
+# Build y push de la imagen
+docker build -t registry.miasma.dev/xmasgames:v1.0.0 .
+docker push registry.miasma.dev/xmasgames:v1.0.0
+docker push registry.miasma.dev/xmasgames:latest
+
+# Aplicar manifiestos k8s
+kubectl apply -f k8s/
+
+# Verificar rollout
+kubectl rollout status deployment/xmasgames -n default --timeout=120s
+
+# Verificar pods
+kubectl get pods -n default -l app=xmasgames
+
+PASO 4: Verificar URLs
+----------------------
+- Organizador: https://xmasgames.miasma.dev/master
+- Jugadores: https://xmasgames.miasma.dev
+
+PASO 5: Ver logs (si hay problema)
+----------------------------------
+kubectl logs -f deployment/xmasgames -n default
+
+========================================
+¡Deploy completado! 🎉
+========================================
