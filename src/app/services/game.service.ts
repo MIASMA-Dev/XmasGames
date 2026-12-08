@@ -136,11 +136,22 @@ export class GameService {
 
   // ── Listeners del socket ──
   private setupSocketListeners(): void {
+    const syncCurrentGame = (state: any) => {
+      const def = state?.gameDef;
+      if (def?.id) { this._currentGame.set(def); return; }
+      const id = state?.gameId || state?.id;
+      if (id) {
+        const found = this.getGameById(id);
+        if (found) this._currentGame.set(found);
+      }
+    };
+
     this.socket.onGameState.subscribe((data: any) => {
       const state = data?.gameState ?? data;
       this._gameState.set(state);
       const teams = state?.teams ?? data?.teams;
       if (Array.isArray(teams)) this._teams.set(teams);
+      syncCurrentGame(state);
     });
 
     this.socket.onTeamsUpdate.subscribe((data: any) => {
@@ -151,10 +162,12 @@ export class GameService {
     this.socket.onGameStart.subscribe((data: any) => {
       this._gameState.update(s => ({ ...(s || { gameId: data?.gameId || this._currentGame()?.id || null, timeLeft: data?.duration || 0, teams: this._teams() }), gameState: 'playing' as const, timeLeft: data?.duration ?? s?.timeLeft ?? 0 }));
       this._teams.update((prev) => prev.map((t) => ({ ...t, status: 'playing' as const })));
+      syncCurrentGame({ gameId: data?.gameId, gameDef: data?.gameDef });
     });
 
     this.socket.onGameCountdown.subscribe((count: number) => {
       this._gameState.update(s => ({ ...(s || { gameId: this._currentGame()?.id || null, teams: this._teams() }), gameState: 'countdown' as const, timeLeft: count as any }));
+      syncCurrentGame(this._gameState());
     });
 
     this.socket.onGameEnd.subscribe((data: any) => {
@@ -162,6 +175,7 @@ export class GameService {
       if (Array.isArray(teams)) this._teams.set(teams);
       this._gameState.update(s => ({ ...(s || { gameId: this._currentGame()?.id || null, timeLeft: 0, teams: this._teams() }), gameState: 'finished', timeLeft: 0 }));
       this._teams.update((prev) => prev.map((t) => ({ ...t, status: 'finished' as const })));
+      syncCurrentGame(this._gameState());
     });
   }
 }
