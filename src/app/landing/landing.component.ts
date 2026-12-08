@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -296,7 +296,8 @@ export class LandingComponent implements OnInit, OnDestroy, AfterViewInit {
   private snowflakes: Snowflake[] = [];
   private animationFrame: number = 0;
 
-  constructor(private router: Router, private http: HttpClient) {}
+  private router = inject(Router);
+  private http = inject(HttpClient);
 
   ngOnInit() {
     // Initialize team scores
