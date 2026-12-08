@@ -1,47 +1,38 @@
 # CI/CD - XmasGames
 
-## Pipeline de Woodpecker
+## Pipeline Woodpecker (`.woodpecker.yml`)
 
 | Paso | Trigger | Descripción |
 |------|---------|-------------|
-| **test** | Manual | Ejecuta tests con Node 22 Alpine |
-| **build** | Push a `main` | Build Docker, push a `registry.miasma.dev/xmasgames` |
-| **deploy** | Manual | Deploy a k3s, rollout status |
+| **test** | Push a `master` / Manual | `npm ci && npm test` (Node 22 Alpine) |
+| **build** | Push a `master` (tras test) | Build Docker y push a `registry.miasma.dev/xmasgames` (`latest` + SHA) |
+| **deploy** | Manual | `kubectl apply -f k8s/` + rollout status en k3s |
+
+## Requisitos (Woodpecker)
+
+- Repo activado como **Trusted** en Woodpecker (Settings → Options → Trusted).
+- Volúmenes host disponibles en el runner:
+  - `/var/run/docker.sock:/var/run/docker.sock` (build)
+  - `/root/.kube/config:/root/.kube/config:ro` (deploy)
 
 ## Uso
 
-### 1. Ejecutar tests (recomendado antes de push)
-
-En Woodpecker: `test` → Run → Play
-
-O localmente:
+### Tests locales
 ```bash
 npm ci
 npm test
 ```
 
-### 2. Build automático
+### Build + push (automático)
+Push a `master` ejecuta `test` y luego `build`.
 
-Push a `main`:
-```bash
-git add .
-git commit -m "feat: ..."
-git push origin main
-```
+### Deploy manual
+En Woodpecker, ejecutar el paso `deploy` manualmente tras un build exitoso.
 
-Pipeline: `test` → `build` → (detenido en deploy)
-
-### 3. Deploy manual
-
-1. Verifica que `build` pasó
-2. En Woodpecker: `deploy` → Run → Play
-
-## Imágenes construidas
-
+## Imágenes
 - `registry.miasma.dev/xmasgames:latest`
-- `registry.miasma.dev/xmasgames:<commit-hash>`
+- `registry.miasma.dev/xmasgames:<commit-sha>`
 
 ## URLs
-
-- **Organizador:** https://xmasgames.miasma.dev/master
-- **Jugadores:** https://xmasgames.miasma.dev
+- Organizador: https://xmasgames.miasma.dev/master
+- Jugadores: https://xmasgames.miasma.dev
