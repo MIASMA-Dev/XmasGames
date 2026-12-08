@@ -133,12 +133,9 @@ import { SensorService } from '../../services/sensor.service';
         <small>puntos</small>
       </div>
 
-      @if (gameState() === 'waiting') {
+            @if (gameState() === 'waiting') {
         <div class="game-area">
-          <p class="game-instruction">Esperando al organizador...</p>
-          <button class="sensor-btn" (click)="joinGame()">
-            🎮 Unirse a la partida
-          </button>
+          <p class="game-instruction">Conectado. Esperando a que el organizador inicie...</p>
         </div>
       } @else if (gameState() === 'countdown') {
         <div class="game-area">
