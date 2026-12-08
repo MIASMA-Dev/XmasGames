@@ -40,6 +40,16 @@ files.forEach(file => {
   }
 });
 
+// Copy index.html and inject bundle script
+const indexSrc = join(__dirname, 'src', 'index.html');
+if (existsSync(indexSrc)) {
+  let html = readFileSync(indexSrc, 'utf-8');
+  if (!html.includes('src="/main.js"')) {
+    html = html.replace('</body>', '  <script type="module" src="/main.js"></script>\n</body>');
+  }
+  writeFileSync(join(DIST, 'index.html'), html);
+}
+
 // Build Angular app with esbuild
 build({
   entryPoints: ['src/main.ts'],
