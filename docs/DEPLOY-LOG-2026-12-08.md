@@ -46,11 +46,13 @@ Se revisó XmasGames, se corrigieron discrepancias de estado/docs, se publicó `
 - Contexto k3s configurado con kubeconfig proporcionado (`https://192.168.0.151:6443`).
 - Manifiestos aplicados:
   - `kubectl apply -f k8s/` ✅ (deployment/service/ingress creados)
-- Estado observado:
-  - Pod en `ImagePullBackOff` inicialmente porque la imagen `registry.miasma.dev/xmasgames:v1.0.0` no existía en registry.
-- Acción en curso:
-  - Build local de imagen Docker (`registry.miasma.dev/xmasgames:v1.0.0` y `:latest`).
-  - Pendiente: `docker push` a `registry.miasma.dev` y verificar rollout/pods.
+- Incidencia inicial:
+  - Pod en `ImagePullBackOff` porque la imagen `registry.miasma.dev/xmasgames:v1.0.0` no existía en registry.
+- Resolución:
+  - Build Docker local OK (`registry.miasma.dev/xmasgames:v1.0.0` y `:latest`).
+  - Push a `registry.miasma.dev` OK.
+  - `kubectl rollout restart` + rollout status OK.
+  - Pod en estado **Running (1/1)**.
 
 ## Comandos usados (referencia)
 
