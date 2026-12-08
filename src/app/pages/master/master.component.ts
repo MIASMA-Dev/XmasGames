@@ -152,10 +152,10 @@ let alertPlayed = false;
       <div class="header">
         <h1>🖥️ Panel de Control</h1>
         <div>
-          <span class="status-badge" [class]="gameService.gameState()?.status || 'waiting'">
+          <span class="status-badge" [class]="gameService.gameState()?.gameState || gameService.gameState()?.status || 'waiting'">
             {{ gameStateText() }}
           </span>
-          @if (gameState()?.status === 'countdown' || gameState()?.status === 'playing') {
+          @if (gameState()?.gameState === 'countdown' || gameState()?.gameState === 'playing' || gameState()?.status === 'countdown' || gameState()?.status === 'playing') {
             <div class="game-duration">
               <span class="timer-display" [class.warning]="isLast10Seconds()">
                 ⏱️ {{ timeRemaining() }}s
@@ -296,13 +296,14 @@ export class MasterComponent implements OnInit, OnDestroy {
   }
 
   gameStateText(): string {
-    const state = this.gameService.gameState();
+    const state: any = this.gameService.gameState();
     if (!state) return 'Sin partida';
-    switch (state.status) {
+    switch (state.gameState || state.status) {
       case 'waiting': return 'Esperando';
       case 'countdown': return 'Cuenta atrás';
       case 'playing': return 'En juego';
       case 'finished': return 'Finalizado';
+      default: return 'Sin partida';
     }
   }
 
