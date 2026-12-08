@@ -46,4 +46,21 @@ wp trigger Miasma-Dev/XmasGames --branch main
 
 ## Credenciales necesarias
 - Docker registry.miasma.dev (token de acceso)
-- kubectl config (k3s cluster)
+- kubectl config (k3s cluster en 192.168.0.151)
+
+### Acceso al k3s vía Proxmox
+
+```bash
+# Desde Proxmox Console o SSH
+ssh root@192.168.0.151
+
+# Verificar rutas
+ls -la /var/run/docker.sock
+ls -la ~/.kube/config
+
+# Crear ConfigMap de volúmenes
+kubectl create configmap woodpecker-volumes \
+  --from-literal=docker-socket=/var/run/docker.sock \
+  --from-literal=kubeconfig=/root/.kube/config \
+  -n woodpecker
+```
