@@ -6,6 +6,7 @@ import { provideZoneChangeDetection } from '@angular/core';
 
 import { routes } from './app/app-routing.module';
 import { AppComponent } from './app/app.component';
+import './styles.scss';
 
 bootstrapApplication(AppComponent, {
   providers: [
