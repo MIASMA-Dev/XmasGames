@@ -42,6 +42,7 @@ export class GameService {
   constructor() {
     this.setupSocketListeners();
     this.loadCustomGames();
+    this.loadRemoteGames();
   }
 
   /**
@@ -53,6 +54,22 @@ export class GameService {
       this._games.update((prev) => [...prev, ...custom]);
     }
     this.setupDevModeHotReload();
+  }
+
+  /** Carga todos los juegos publicados en el servidor (/games/catalog.json). */
+  private loadRemoteGames(): void {
+    this.gameLoader.loadAllGames().subscribe({
+      next: (remote) => {
+        const ids = new Set(this._games().map((g) => g.id));
+        const added = remote.filter((g) => !ids.has(g.id));
+        if (added.length > 0) {
+          this._games.update((prev) => [...prev, ...added]);
+        }
+      },
+      error: () => {
+        // Si falla (offline / sin servidor), se quedan los DEFAULT_GAMES
+      },
+    });
   }
 
   /**
