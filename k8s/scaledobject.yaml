@@ -1,0 +1,19 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: xmasgames-scaledobject
+  namespace: default
+spec:
+  scaleTargetRef:
+    name: xmasgames
+  minReplicaCount: 0
+  maxReplicaCount: 2
+  cooldownPeriod: 300
+  pollingInterval: 30
+  triggers:
+    - type: http
+      metadata:
+        scaleTargetRef: xmasgames
+        # Escalar a zero cuando no hay tráfico HTTP entrante
+        host: xmasgames.miasma.dev
+        httpEndpoint: /
