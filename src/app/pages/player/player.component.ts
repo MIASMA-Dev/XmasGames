@@ -4,11 +4,12 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { GameService } from '../../services/game.service';
 import { SocketService } from '../../services/socket.service';
 import { SensorService } from '../../services/sensor.service';
+import { GyroGameComponent } from '../../components/gyro-game/gyro-game.component';
 
 @Component({
   selector: 'app-player',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, GyroGameComponent],
   styles: [
     `
       .player {
@@ -204,9 +205,7 @@ import { SensorService } from '../../services/sensor.service';
             <p class="game-instruction">{{ currentGame()?.description }}</p>
 
             @if (currentGame()?.sensors.includes('gyroscope')) {
-              <div class="gyroscope-display" [style.transform]="'rotate(' + gyroAngle() + 'deg)'">
-                🛷
-              </div>
+              <app-gyro-game [game]="currentGame()" [teamId]="teamId()" />
             }
 
             @if (currentGame()?.sensors.includes('microphone')) {
@@ -282,7 +281,6 @@ export class PlayerComponent implements OnInit, OnDestroy {
   countdown = signal(3);
   currentGame = this.gameService.currentGame;
   volume = signal(0);
-  gyroAngle = signal(0);
   targetPos = signal({ x: 50, y: 50 });
   tapFlash = signal(false);
 
@@ -352,22 +350,6 @@ export class PlayerComponent implements OnInit, OnDestroy {
   private async setupSensors(): Promise<void> {
     const game = this.currentGame();
     if (!game) return;
-
-    if (game.sensors.includes('gyroscope')) {
-      await this.sensorService.requestGyroscope();
-      this.sensorService.subscribeGyroscope((data: any) => {
-        if (data.alpha !== undefined) {
-          this.gyroAngle.set(data.alpha);
-        }
-        // Enviar datos al servidor
-        this.socketService.sendSensorData(this.teamId(), 'gyroscope', {
-          alpha: data.alpha,
-          beta: data.beta,
-          gamma: data.gamma,
-          acceleration: data.acceleration,
-        });
-      });
-    }
 
     if (game.sensors.includes('microphone')) {
       await this.sensorService.requestMicrophone();
