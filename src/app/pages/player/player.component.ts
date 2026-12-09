@@ -123,6 +123,61 @@ import { SensorService } from '../../services/sensor.service';
         width: 100%;
         border-radius: 12px;
       }
+
+      .tap-game {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+        width: 100%;
+      }
+
+      .target-field {
+        width: 260px;
+        height: 260px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 2px dashed var(--ice-blue);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .target-btn {
+        position: absolute;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        border: none;
+        background: var(--gold-star);
+        color: var(--deep-night);
+        font-size: 2rem;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(214, 40, 40, 0.35);
+        transition: transform 0.1s ease;
+      }
+
+      .target-btn:active {
+        transform: scale(0.85);
+      }
+
+      .tap-hint {
+        margin: 0;
+        font-size: 1rem;
+        color: var(--gold-star);
+        font-weight: 700;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+
+      .tap-hint.flash {
+        opacity: 1;
+        animation: tapFlash 0.6s ease-out;
+      }
+
+      @keyframes tapFlash {
+        0% { transform: scale(1); opacity: 1; }
+        100% { transform: scale(1.3); opacity: 0; }
+      }
     `,
   ],
   template: `
@@ -167,6 +222,21 @@ import { SensorService } from '../../services/sensor.service';
               </div>
               <button class="sensor-btn" (click)="capture()">📸 ¡Captura!</button>
             }
+
+            @if (currentGame()?.id === 'toca-luz') {
+              <div class="tap-game">
+                <p class="game-instruction">¡Toca la luz antes de que se apague! 💡</p>
+                <div class="target-field">
+                  <button class="target-btn"
+                          [style.left.%]="targetPos().x"
+                          [style.top.%]="targetPos().y"
+                          (click)="onTap()">
+                    💡
+                  </button>
+                </div>
+                <p class="tap-hint" [class.flash]="tapFlash()">¡Tocado! +10</p>
+              </div>
+            }
           }
         </div>
       } @else if (gameState() === 'finished') {
@@ -198,6 +268,8 @@ export class PlayerComponent implements OnInit, OnDestroy {
   currentGame = this.gameService.currentGame;
   volume = signal(0);
   gyroAngle = signal(0);
+  targetPos = signal({ x: 50, y: 50 });
+  tapFlash = signal(false);
 
   private stateEffect: ReturnType<typeof effect> | null = null;
 
@@ -240,6 +312,7 @@ export class PlayerComponent implements OnInit, OnDestroy {
     this.socketService.onGameStart.subscribe(() => {
       this.gameState.set('playing');
       this.setupSensors();
+      if (this.currentGame()?.id === 'toca-luz') this.placeTarget();
     });
 
     this.socketService.onGameCountdown.subscribe((n: number) => {
@@ -308,5 +381,23 @@ export class PlayerComponent implements OnInit, OnDestroy {
   capture(): void {
     // El servidor valida la captura y calcula la puntuación
     this.socketService.sendSensorData(this.teamId(), 'camera', { captured: true });
+  }
+
+  private placeTarget(): void {
+    const x = 10 + Math.floor(Math.random() * 80);  // 10%..90%
+    const y = 15 + Math.floor(Math.random() * 70);  // 15%..85%
+    this.targetPos.set({ x, y });
+  }
+
+  onTap(): void {
+    // Feedback visual inmediato
+    this.tapFlash.set(true);
+    setTimeout(() => this.tapFlash.set(false), 600);
+
+    // Punto al servidor (fuente de verdad)
+    this.socketService.sendScore(this.teamId(), 10);
+
+    // Mover objetivo a nueva posición
+    this.placeTarget();
   }
 }

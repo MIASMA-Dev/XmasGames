@@ -278,9 +278,11 @@ io.on('connection', (socket) => {
     io.emit('teams.update', { teams: state.teams });
   });
 
-  // ── Puntuación: el cliente nunca envía puntos ──
-  socket.on('player.score', () => {
-    socket.emit('game.error', 'La puntuación se calcula en el servidor');
+  // ── Puntuación: el cliente reporta toques (juegos de tipo "tap") ──
+  // El servidor valida con cooldown y límites; es la fuente de verdad.
+  socket.on('player.score', (data) => {
+    const { teamId: tid, points } = data || {};
+    awardPoints(tid, Number(points) || 0, 300);
   });
 
   // ── Datos de sensor ──
