@@ -18,7 +18,7 @@ import { SocketService } from '../../services/socket.service';
       } @else {
         <p class="game-instruction">{{ instruction() }}</p>
         <div class="gyro-field">
-          <div class="pointer" [style.transform]="'rotate(' + pointerAngle() + 'deg)' translate(-50%, -50%)">{{ icon() }}</div>
+          <div class="pointer" [style.transform]="'rotate(' + pointerAngle() + 'deg) translate(-50%, -50%)'">{{ icon() }}</div>
           <div class="target" [style.left.%]="targetPos().x" [style.top.%]="targetPos().y">{{ targetIcon() }}</div>
         </div>
         <p class="angle">{{ pointerAngle().toFixed(0) }}° · meta {{ targetAngle().toFixed(0) }}°</p>
