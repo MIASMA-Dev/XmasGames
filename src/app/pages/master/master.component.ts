@@ -40,6 +40,17 @@ let alertPlayed = false;
 
       .game-select {
         grid-column: 1 / 2;
+        overflow-y: auto;
+        max-height: 40vh;
+        padding-right: 0.5rem;
+      }
+
+      .game-select::-webkit-scrollbar {
+        width: 6px;
+      }
+      .game-select::-webkit-scrollbar-thumb {
+        background: var(--ice-blue);
+        border-radius: 3px;
       }
 
       .game-card {

@@ -10,13 +10,20 @@ import { SocketService } from '../../services/socket.service';
   imports: [CommonModule],
   template: `
     <div class="gyro-game">
-      <p class="game-instruction">{{ instruction() }}</p>
-      <div class="gyro-field">
-        <div class="pointer" [style.transform]="'rotate(' + pointerAngle() + 'deg)' translate(-50%, -50%)">{{ icon() }}</div>
-        <div class="target" [style.left.%]="targetPos().x" [style.top.%]="targetPos().y">{{ targetIcon() }}</div>
-      </div>
-      <p class="angle">{{ pointerAngle().toFixed(0) }}° · meta {{ targetAngle().toFixed(0) }}°</p>
-      <p class="tap-hint" [class.flash]="hitFlash()">¡Recogido! +{{ hitPoints() }}</p>
+      @if (!gyroAvailable()) {
+        <div class="gyro-error">
+          <p class="game-instruction">{{ gyroError() || 'Giroscopio no disponible' }}</p>
+          <p class="game-instruction" style="font-size:0.9rem; opacity:0.8;">Activa el movimiento del dispositivo y recarga.</p>
+        </div>
+      } @else {
+        <p class="game-instruction">{{ instruction() }}</p>
+        <div class="gyro-field">
+          <div class="pointer" [style.transform]="'rotate(' + pointerAngle() + 'deg)' translate(-50%, -50%)">{{ icon() }}</div>
+          <div class="target" [style.left.%]="targetPos().x" [style.top.%]="targetPos().y">{{ targetIcon() }}</div>
+        </div>
+        <p class="angle">{{ pointerAngle().toFixed(0) }}° · meta {{ targetAngle().toFixed(0) }}°</p>
+        <p class="tap-hint" [class.flash]="hitFlash()">¡Recogido! +{{ hitPoints() }}</p>
+      }
     </div>
   `,
   styles: [`
@@ -87,6 +94,16 @@ import { SocketService } from '../../services/socket.service';
       0% { transform: scale(1); opacity: 1; }
       100% { transform: scale(1.3); opacity: 0; }
     }
+
+      .gyro-error {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 2rem;
+        text-align: center;
+        color: var(--ice-blue);
+      }
   `],
 })
 export class GyroGameComponent implements OnInit, OnDestroy {
@@ -119,26 +136,43 @@ export class GyroGameComponent implements OnInit, OnDestroy {
   instruction = computed(() => this.game().description || 'Inclina el móvil para apuntar al objetivo');
 
   private effectRef: ReturnType<typeof effect> | null = null;
-  private subscribed = false;
+  private gyroSupported = signal(false);
+  private gyroError = signal<string | null>(null);
+
+  gyroAvailable = computed(() => this.gyroSupported());
 
   ngOnInit(): void {
     this.placeTarget();
     this.effectRef = effect(() => {
-      // Reactiva cuando cambia el juego o equipo
       const g = this.game();
-      if (!g.sensors.includes('gyroscope')) return;
-      if (this.subscribed) return;
-      this.subscribed = true;
+      const tid = this.teamId();
+      if (!g || !tid) return;
+      if (!g.sensors.includes('gyroscope')) {
+        this.gyroSupported.set(false);
+        this.gyroError.set(null);
+        return;
+      }
 
-      this.sensor.requestGyroscope();
-      this.sensor.subscribeGyroscope((data: any) => {
-        if (data.alpha !== undefined) {
-          this.pointerAngle.set(data.alpha);
-          this.checkHit(data.alpha);
-        }
-        this.socket.sendSensorData(this.teamId(), 'gyroscope', {
-          alpha: data.alpha, beta: data.beta, gamma: data.gamma, acceleration: data.acceleration,
+      // Re-suscribir al cambiar de juego/equipo
+      this.sensor.stopGyroscope();
+
+      this.sensor.requestGyroscope().then((ok: boolean) => {
+        this.gyroSupported.set(ok);
+        this.gyroError.set(ok ? null : 'Giroscopio no disponible en este dispositivo');
+        if (!ok) return;
+
+        this.sensor.subscribeGyroscope((data: any) => {
+          if (data.alpha !== undefined) {
+            this.pointerAngle.set(data.alpha);
+            this.checkHit(data.alpha);
+          }
+          this.socket.sendSensorData(tid, 'gyroscope', {
+            alpha: data.alpha, beta: data.beta, gamma: data.gamma, acceleration: data.acceleration,
+          });
         });
+      }).catch(() => {
+        this.gyroSupported.set(false);
+        this.gyroError.set('No se pudo acceder al giroscopio');
       });
     }, { injector: this.injector });
   }
@@ -160,6 +194,6 @@ export class GyroGameComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.effectRef?.destroy();
-    if (this.subscribed) this.sensor.stopGyroscope();
+    this.sensor.stopGyroscope();
   }
 }
