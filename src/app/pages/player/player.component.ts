@@ -237,6 +237,21 @@ import { SensorService } from '../../services/sensor.service';
                 <p class="tap-hint" [class.flash]="tapFlash()">¡Tocado! +10</p>
               </div>
             }
+
+            @if (currentGame()?.id === 'tocca-esteros') {
+              <div class="tap-game">
+                <p class="game-instruction">¡Toca las estrellas brillantes! ⭐</p>
+                <div class="target-field">
+                  <button class="target-btn"
+                          [style.left.%]="targetPos().x"
+                          [style.top.%]="targetPos().y"
+                          (click)="onTap()">
+                    ⭐
+                  </button>
+                </div>
+                <p class="tap-hint" [class.flash]="tapFlash()">¡Estrella capturada! +10</p>
+              </div>
+            }
           }
         </div>
       } @else if (gameState() === 'finished') {
