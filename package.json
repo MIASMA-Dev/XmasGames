@@ -33,6 +33,7 @@
     "@angular/cli": "^22.0.0",
     "@angular/compiler-cli": "^22.0.0",
     "@angular/platform-browser": "^22.3.0",
+    "@playwright/test": "^1.65.2",
     "@types/jest": "^30.0.0",
     "@types/node": "^20.0.0",
     "css-loader": "^7.1.5",

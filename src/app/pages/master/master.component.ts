@@ -71,6 +71,18 @@ let alertPlayed = false;
 
       .teams-panel {
         grid-column: 2 / 3;
+        overflow-y: auto;
+        max-height: 70vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .teams-panel::-webkit-scrollbar {
+        width: 6px;
+      }
+      .teams-panel::-webkit-scrollbar-thumb {
+        background: var(--ice-blue);
+        border-radius: 3px;
       }
 
       .team-item {
